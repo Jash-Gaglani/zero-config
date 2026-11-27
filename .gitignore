@@ -1,0 +1,16 @@
+backend/data/*.db
+backend/data/*.db-wal
+backend/data/*.db-shm
+__pycache__/
+*.pyc
+*.pyo
+.env
+node_modules/
+frontend/dist/
+frontend/src/api/schema.d.ts
+frontend/**/*.js
+frontend/**/*.d.ts
+frontend/**/*.tsbuildinfo
+frontend/tsconfig.*.tsbuildinfo
+*.log
+.pytest_cache/

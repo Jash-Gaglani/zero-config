@@ -1,0 +1,12 @@
+[
+  {"aid": "a1000001", "name": "Priya Raman", "email": "priya.raman@example.com", "title": "Process Engineer", "persona": "READER"},
+  {"aid": "a1000002", "name": "Marcus Chen", "email": "marcus.chen@example.com", "title": "Software Engineer", "persona": "WRITER"},
+  {"aid": "a1000003", "name": "Elena Novak", "email": "elena.novak@example.com", "title": "Platform Lead", "persona": "OWNER"},
+  {"aid": "a1000004", "name": "David Okafor", "email": "david.okafor@example.com", "title": "Platform Engineer", "persona": null},
+  {"aid": "a1000005", "name": "Sara Lindqvist", "email": "sara.lindqvist@example.com", "title": "Supply Chain Lead", "persona": null},
+  {"aid": "a1000006", "name": "Kenji Watanabe", "email": "kenji.watanabe@example.com", "title": "Software Engineer", "persona": null},
+  {"aid": "a1000007", "name": "Aisha Bello", "email": "aisha.bello@example.com", "title": "QA Engineer", "persona": null},
+  {"aid": "a1000008", "name": "Tom Fischer", "email": "tom.fischer@example.com", "title": "Software Engineer", "persona": null},
+  {"aid": "a1000009", "name": "Lucia Marquez", "email": "lucia.marquez@example.com", "title": "Supply Chain Analyst", "persona": null},
+  {"aid": "a1000010", "name": "Ravi Iyer", "email": "ravi.iyer@example.com", "title": "Integration Engineer", "persona": null}
+]

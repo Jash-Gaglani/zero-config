@@ -1,0 +1,313 @@
+[
+  {
+    "id": "api-lot-yield",
+    "project_id": "proj-lot-tracking",
+    "name": "Lot Yield Status API",
+    "base_url": "http://localhost:8000/mock/fab/lot-yield",
+    "version": "v2.1",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000003",
+    "secondary_owner_aid": "a1000004",
+    "description": "Fab lot yield status and bin-level inspection lookups.",
+    "auth": {"type": "api_key", "header_name": "X-API-Key", "description": "Request a key from the Fab Platform team.", "example_value": "demo-key-123"},
+    "endpoints": [
+      {
+        "id": "ep-lot-yield-get",
+        "method": "GET",
+        "path": "/lots/{lot_id}/yield",
+        "summary": "Get yield status for a lot",
+        "description": "Returns current yield percentage and status for a given lot ID.",
+        "path_params": [{"name": "lot_id", "type": "string", "required": true, "description": "Lot identifier", "example": "LOT48213"}],
+        "query_params": [{"name": "include_bins", "type": "boolean", "required": false, "description": "Include bin-level breakdown", "example": "true"}],
+        "headers": [],
+        "responses": [
+          {"status": 200, "description": "Lot yield data", "body": {"content_type": "application/json", "fields": [
+            {"name": "lot_id", "type": "string", "required": true},
+            {"name": "product", "type": "string", "required": true},
+            {"name": "fab", "type": "string", "required": true},
+            {"name": "wafer_count", "type": "integer", "required": true},
+            {"name": "yield_pct", "type": "number", "required": true},
+            {"name": "status", "type": "string", "required": true, "enum": ["IN_PROGRESS", "COMPLETE", "ON_HOLD"]},
+            {"name": "last_measured_at", "type": "date-time", "required": true},
+            {"name": "bins", "type": "array", "required": false, "items_type": "object", "children": [
+              {"name": "bin", "type": "integer", "required": true},
+              {"name": "count", "type": "integer", "required": true}
+            ]}
+          ]}},
+          {"status": 401, "description": "Invalid or missing API key"},
+          {"status": 404, "description": "Lot not found"}
+        ]
+      },
+      {
+        "id": "ep-lot-yield-query",
+        "method": "POST",
+        "path": "/lots/yield/query",
+        "summary": "Batch query yield by lot IDs",
+        "description": "Returns yield results for multiple lots at once.",
+        "request": {"content_type": "application/json", "fields": [
+          {"name": "lot_ids", "type": "array", "required": true, "items_type": "string"},
+          {"name": "fab", "type": "string", "required": true, "enum": ["DFAB", "RFAB", "MFAB"]},
+          {"name": "from_date", "type": "date-time", "required": false}
+        ]},
+        "responses": [
+          {"status": 200, "description": "Batch results", "body": {"content_type": "application/json", "fields": [
+            {"name": "results", "type": "array", "required": true, "items_type": "object"}
+          ]}},
+          {"status": 400, "description": "Missing/invalid field"},
+          {"status": 401, "description": "Invalid or missing API key"}
+        ]
+      }
+    ]
+  },
+  {
+    "id": "api-lot-hold",
+    "project_id": "proj-lot-tracking",
+    "name": "Lot Hold Management API",
+    "base_url": "http://localhost:8000/mock/echo/lot-hold-management-api",
+    "version": "v1.4",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000003",
+    "secondary_owner_aid": "a1000004",
+    "description": "Place and release holds on manufacturing lots.",
+    "auth": {"type": "api_key", "header_name": "X-API-Key", "description": "Same key as Lot Yield API.", "example_value": "demo-key-123"},
+    "endpoints": [
+      {
+        "id": "ep-lot-hold-put",
+        "method": "PUT",
+        "path": "/lots/{lot_id}/hold",
+        "summary": "Place a hold on a lot",
+        "path_params": [{"name": "lot_id", "type": "string", "required": true, "example": "LOT48213"}],
+        "request": {"content_type": "application/json", "fields": [
+          {"name": "reason", "type": "string", "required": true}
+        ]},
+        "responses": [{"status": 200, "description": "Hold placed"}]
+      }
+    ]
+  },
+  {
+    "id": "api-lot-lookup-legacy",
+    "project_id": "proj-lot-tracking",
+    "name": "Legacy Lot Lookup API",
+    "base_url": "http://localhost:8000/mock/echo/legacy-lot-lookup-api",
+    "version": "v1.0",
+    "status": "DEPRECATED",
+    "primary_owner_aid": "a1000003",
+    "secondary_owner_aid": "a1000004",
+    "description": "Deprecated legacy lot lookup, superseded by Lot Yield Status API.",
+    "auth": {"type": "none", "description": "No auth required."},
+    "endpoints": [
+      {
+        "id": "ep-legacy-lookup",
+        "method": "GET",
+        "path": "/lots/{lot_id}",
+        "summary": "Legacy lot lookup",
+        "path_params": [{"name": "lot_id", "type": "string", "required": true, "example": "LOT48213"}],
+        "responses": [{"status": 200, "description": "Lot data"}]
+      }
+    ]
+  },
+  {
+    "id": "api-tool-status",
+    "project_id": "proj-equipment",
+    "name": "Tool Status API",
+    "base_url": "http://localhost:8000/mock/echo/tool-status-api",
+    "version": "v3.0",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000004",
+    "secondary_owner_aid": "a1000003",
+    "description": "Equipment tool availability and status.",
+    "auth": {"type": "bearer", "header_name": "Authorization", "description": "Bearer token from the equipment platform.", "example_value": "Bearer demo-token"},
+    "endpoints": [
+      {
+        "id": "ep-tool-status-get",
+        "method": "GET",
+        "path": "/tools/{tool_id}/status",
+        "summary": "Get tool status",
+        "path_params": [{"name": "tool_id", "type": "string", "required": true, "example": "TOOL001"}],
+        "responses": [{"status": 200, "description": "Tool status", "body": {"content_type": "application/json", "fields": [
+          {"name": "tool_id", "type": "string", "required": true},
+          {"name": "status", "type": "string", "required": true, "enum": ["IDLE", "RUNNING", "DOWN"]}
+        ]}}]
+      }
+    ]
+  },
+  {
+    "id": "api-wafer-inspection",
+    "project_id": "proj-equipment",
+    "name": "Wafer Inspection Report API",
+    "base_url": "http://localhost:8000/mock/fab/inspection",
+    "version": "v1.2",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000003",
+    "secondary_owner_aid": "a1000004",
+    "description": "Submit and retrieve wafer inspection reports (XML).",
+    "auth": {"type": "bearer", "header_name": "Authorization", "description": "Bearer token for the inspection service.", "example_value": "Bearer demo-token"},
+    "endpoints": [
+      {
+        "id": "ep-inspection-post",
+        "method": "POST",
+        "path": "/inspections",
+        "summary": "Submit a wafer inspection request",
+        "request": {"content_type": "application/xml", "xml_root": "InspectionRequest", "fields": [
+          {"name": "WaferId", "type": "string", "required": true},
+          {"name": "LotId", "type": "string", "required": true},
+          {"name": "Recipe", "type": "string", "required": true},
+          {"name": "Priority", "type": "integer", "required": false}
+        ]},
+        "responses": [
+          {"status": 200, "description": "Inspection report", "body": {"content_type": "application/xml", "xml_root": "InspectionReport", "fields": [
+            {"name": "InspectionId", "type": "string", "required": true},
+            {"name": "WaferId", "type": "string", "required": true},
+            {"name": "DefectCount", "type": "integer", "required": true},
+            {"name": "Status", "type": "string", "required": true}
+          ]}},
+          {"status": 400, "description": "Malformed XML or missing field"},
+          {"status": 401, "description": "Invalid or missing token"}
+        ]
+      },
+      {
+        "id": "ep-inspection-get",
+        "method": "GET",
+        "path": "/inspections/{inspection_id}",
+        "summary": "Get inspection report by ID",
+        "path_params": [{"name": "inspection_id", "type": "string", "required": true}],
+        "responses": [{"status": 200, "description": "Inspection report", "body": {"content_type": "application/xml", "xml_root": "InspectionReport", "fields": []}}]
+      }
+    ]
+  },
+  {
+    "id": "api-test-program-registry",
+    "project_id": "proj-final-test",
+    "name": "Test Program Registry API",
+    "base_url": "http://localhost:8000/mock/echo/test-program-registry-api",
+    "version": "v2.0",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000003",
+    "secondary_owner_aid": "a1000004",
+    "description": "Registry of test programs for final test.",
+    "auth": {"type": "api_key", "header_name": "X-API-Key", "description": "Final test platform key.", "example_value": "demo-key-123"},
+    "endpoints": [
+      {
+        "id": "ep-test-program-get",
+        "method": "GET",
+        "path": "/programs/{program_id}",
+        "summary": "Get a test program",
+        "path_params": [{"name": "program_id", "type": "string", "required": true}],
+        "responses": [{"status": 200, "description": "Program details"}]
+      }
+    ]
+  },
+  {
+    "id": "api-bin-summary",
+    "project_id": "proj-final-test",
+    "name": "Bin Summary API",
+    "base_url": "http://localhost:8000/mock/echo/bin-summary-api",
+    "version": "v1.1",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000003",
+    "secondary_owner_aid": "a1000004",
+    "description": "Bin-level test result summaries (XML).",
+    "auth": {"type": "none", "description": "No auth required."},
+    "endpoints": [
+      {
+        "id": "ep-bin-summary-get",
+        "method": "GET",
+        "path": "/bins/{bin_id}/summary",
+        "summary": "Get bin summary",
+        "path_params": [{"name": "bin_id", "type": "string", "required": true}],
+        "responses": [{"status": 200, "description": "Bin summary", "body": {"content_type": "application/xml", "xml_root": "BinSummary", "fields": []}}]
+      }
+    ]
+  },
+  {
+    "id": "api-employee-directory",
+    "project_id": "proj-directory",
+    "name": "Employee Directory API",
+    "base_url": "http://localhost:8000/mock/echo/employee-directory-api",
+    "version": "v4.2",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000003",
+    "secondary_owner_aid": "a1000004",
+    "description": "Corporate employee directory lookup.",
+    "auth": {"type": "bearer", "header_name": "Authorization", "description": "Corporate SSO bearer token.", "example_value": "Bearer demo-token"},
+    "endpoints": [
+      {
+        "id": "ep-employee-get",
+        "method": "GET",
+        "path": "/employees/{aid}",
+        "summary": "Get employee by AID",
+        "path_params": [{"name": "aid", "type": "string", "required": true, "example": "a1000001"}],
+        "responses": [{"status": 200, "description": "Employee record"}]
+      }
+    ]
+  },
+  {
+    "id": "api-order-status",
+    "project_id": "proj-orders",
+    "name": "Order Status API",
+    "base_url": "http://localhost:8000/mock/echo/order-status-api",
+    "version": "v2.3",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000005",
+    "secondary_owner_aid": "a1000009",
+    "description": "Order status lookups for the supply chain system.",
+    "auth": {"type": "api_key", "header_name": "X-API-Key", "description": "Supply chain platform key.", "example_value": "demo-key-123"},
+    "endpoints": [
+      {
+        "id": "ep-order-status-get",
+        "method": "GET",
+        "path": "/orders/{order_id}/status",
+        "summary": "Get order status",
+        "path_params": [{"name": "order_id", "type": "string", "required": true}],
+        "responses": [{"status": 200, "description": "Order status"}]
+      }
+    ]
+  },
+  {
+    "id": "api-asn",
+    "project_id": "proj-orders",
+    "name": "Advance Shipment Notice API",
+    "base_url": "http://localhost:8000/mock/echo/advance-shipment-notice-api",
+    "version": "v1.0",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000005",
+    "secondary_owner_aid": "a1000009",
+    "description": "Submit advance shipment notices (XML, basic auth).",
+    "auth": {"type": "basic", "header_name": "Authorization", "description": "Basic auth, demo:demo.", "example_value": "Basic ZGVtbzpkZW1v"},
+    "endpoints": [
+      {
+        "id": "ep-asn-post",
+        "method": "POST",
+        "path": "/asn",
+        "summary": "Submit an advance shipment notice",
+        "request": {"content_type": "application/xml", "xml_root": "ShipmentNotice", "fields": [
+          {"name": "ShipmentId", "type": "string", "required": true},
+          {"name": "OrderId", "type": "string", "required": true}
+        ]},
+        "responses": [{"status": 200, "description": "Acknowledged", "body": {"content_type": "application/xml", "xml_root": "Ack", "fields": []}}]
+      }
+    ]
+  },
+  {
+    "id": "api-inventory-levels",
+    "project_id": "proj-inventory",
+    "name": "Inventory Levels API",
+    "base_url": "http://localhost:8000/mock/echo/inventory-levels-api",
+    "version": "v1.5",
+    "status": "ACTIVE",
+    "primary_owner_aid": "a1000005",
+    "secondary_owner_aid": "a1000009",
+    "description": "Current inventory levels by SKU.",
+    "auth": {"type": "api_key", "header_name": "X-API-Key", "description": "Supply chain platform key.", "example_value": "demo-key-123"},
+    "endpoints": [
+      {
+        "id": "ep-inventory-get",
+        "method": "GET",
+        "path": "/inventory/{sku}",
+        "summary": "Get inventory level for a SKU",
+        "path_params": [{"name": "sku", "type": "string", "required": true}],
+        "responses": [{"status": 200, "description": "Inventory level"}]
+      }
+    ]
+  }
+]

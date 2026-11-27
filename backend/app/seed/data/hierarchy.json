@@ -1,0 +1,20 @@
+{
+  "orgs": [
+    {"id": "org-mfg", "name": "Manufacturing Technology", "slug": "manufacturing-technology", "description": "Fab and assembly systems"},
+    {"id": "org-cit", "name": "Corporate IT", "slug": "corporate-it", "description": "Shared corporate platforms"}
+  ],
+  "teams": [
+    {"id": "team-fab", "org_id": "org-mfg", "name": "Fab Operations", "slug": "fab-operations"},
+    {"id": "team-test", "org_id": "org-mfg", "name": "Test & Assembly", "slug": "test-assembly"},
+    {"id": "team-iam", "org_id": "org-cit", "name": "Identity & Access", "slug": "identity-access"},
+    {"id": "team-supply", "org_id": "org-cit", "name": "Supply Chain Systems", "slug": "supply-chain-systems"}
+  ],
+  "projects": [
+    {"id": "proj-lot-tracking", "team_id": "team-fab", "name": "Lot Tracking", "slug": "lot-tracking"},
+    {"id": "proj-equipment", "team_id": "team-fab", "name": "Equipment Monitoring", "slug": "equipment-monitoring"},
+    {"id": "proj-final-test", "team_id": "team-test", "name": "Final Test", "slug": "final-test"},
+    {"id": "proj-directory", "team_id": "team-iam", "name": "Directory Services", "slug": "directory-services"},
+    {"id": "proj-orders", "team_id": "team-supply", "name": "Order Management", "slug": "order-management"},
+    {"id": "proj-inventory", "team_id": "team-supply", "name": "Inventory", "slug": "inventory"}
+  ]
+}
